@@ -1,0 +1,20 @@
+# Sistema
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Editores
+.vscode/
+.idea/
+
+# Vercel
+.vercel/
+
+# Node (por si luego metes algo)
+node_modules/
+npm-debug.log*
+
+# Scratch / bocetos
+scraps/
+*.napkin

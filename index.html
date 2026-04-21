@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Del Modelo al Sistema · Masterclass n8n · ACIEM</title>
+
+<!-- SEO -->
+<meta name="description" content="Masterclass ACIEM · Sesión 02. Cinco herramientas interactivas para aprender a modelar datos (ER, UML, SQL, API REST) y tender el puente hacia n8n.">
+<meta name="author" content="Ing. Santiago Murillo Valencia">
+<meta name="theme-color" content="#1F4E8C">
+
+<!-- Open Graph / redes sociales -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Del Modelo al Sistema · Masterclass n8n · ACIEM">
+<meta property="og:description" content="Cinco herramientas interactivas para aprender a modelar datos y conectarlos a n8n.">
+<meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Del Modelo al Sistema · Masterclass n8n · ACIEM">
+<meta name="twitter:description" content="Cinco herramientas interactivas para aprender a modelar datos y conectarlos a n8n.">
+
+<!-- Favicon SVG minimal (tres nodos conectados, paleta navy/orange) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F4E8C'/%3E%3Ccircle cx='9' cy='10' r='3' fill='%23fff'/%3E%3Ccircle cx='23' cy='10' r='3' fill='%23fff'/%3E%3Ccircle cx='16' cy='22' r='3' fill='%23E07B00'/%3E%3Cpath d='M9 10 L16 22 L23 10' stroke='%23fff' stroke-width='1.5' fill='none' opacity='.6'/%3E%3C/svg%3E">
+
+<!-- Fuentes -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   TOKENS — paleta, tipografía, radios, transiciones
+   ========================================================= */
+:root{
+  --navy:   #1F4E8C;
+  --navy-2: #163a69;
+  --navy-soft: #eaf0f8;
+  --orange: #E07B00;
+  --orange-soft: #fff2e0;
+  --green:  #1A6B3A;
+  --green-soft:#e4f3ea;
+  --red:    #b23a3a;
+  --red-soft:#fbe8e8;
+
+  --bg:     #fafafa;
+  --surface:#ffffff;
+  --surface-2:#f4f5f7;
+  --text:   #1a1d22;
+  --text-2: #555b66;
+  --text-3: #8a92a0;
+  --border: #e3e6ec;
+  --border-strong: #cdd3dc;
+
+  --r-sm: 6px;
+  --r:    8px;
+  --r-lg: 14px;
+
+  --sh-1: 0 1px 2px rgba(20,30,50,.04), 0 1px 1px rgba(20,30,50,.03);
+  --sh-2: 0 4px 14px rgba(20,30,50,.06), 0 1px 3px rgba(20,30,50,.04);
+
+  --t:    200ms cubic-bezier(.2,.6,.2,1);
+  --t-2:  300ms cubic-bezier(.2,.6,.2,1);
+
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Inter", system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:     #0f1218;
+    --surface:#161a22;
+    --surface-2:#1d2230;
+    --text:   #e6e8ee;
+    --text-2: #aab0bd;
+    --text-3: #6b7487;
+    --border: #262b37;
+    --border-strong: #353b4a;
+    --navy-soft: #1a2640;
+    --orange-soft: #3a2608;
+    --green-soft:#0e2a1a;
+    --red-soft:#2e1313;
+    --sh-1: 0 1px 2px rgba(0,0,0,.4);
+    --sh-2: 0 6px 20px rgba(0,0,0,.45);
+  }
+}
+
+/* =========================================================
+   BASE
+   ========================================================= */
+*{ box-sizing: border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,h4{ margin:0; font-weight:600; letter-spacing:-0.01em; }
+code,pre,.mono{ font-family: var(--mono); }
+button{ font-family: inherit; cursor:pointer; }
+input, select{ font-family: inherit; }
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.hero{
+  background: var(--surface);
+  border-bottom:1px solid var(--border);
+  padding: 28px 40px 20px;
+}
+.hero-inner{ max-width: 1280px; margin:0 auto; }
+.hero .kicker{
+  font-family: var(--mono);
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color: var(--orange);
+  margin-bottom:8px;
+}
+.hero h1{ font-size: 30px; line-height:1.15; }
+.hero .meta{
+  display:flex; gap:24px; flex-wrap:wrap;
+  margin-top:10px;
+  font-size:13px; color: var(--text-2);
+}
+.hero .meta b{ color: var(--text); font-weight:500; }
+.hero .chips{ margin-top:18px; display:flex; gap:8px; flex-wrap:wrap; }
+.chip{
+  display:inline-flex; align-items:center;
+  padding:4px 10px;
+  border:1px solid var(--border);
+  border-radius:99px;
+  background: var(--surface-2);
+  font-size:12px; color:var(--text-2);
+  font-family: var(--mono);
+}
+.chip .dot{
+  width:6px; height:6px; border-radius:50%;
+  background: var(--navy); margin-right:8px;
+}
+
+/* =========================================================
+   NAV TABS
+   ========================================================= */
+.tabs{
+  position: sticky; top:0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom:1px solid var(--border);
+}
+.tabs-inner{
+  max-width: 1280px; margin:0 auto;
+  display:flex; gap: 4px;
+  padding: 0 40px;
+  overflow-x: auto;
+}
+.tab{
+  appearance:none; background:transparent; border:0;
+  padding: 16px 14px 14px;
+  color: var(--text-2);
+  font-size:13px; font-weight:500;
+  border-bottom: 2px solid transparent;
+  display:flex; align-items:center; gap:10px;
+  transition: color var(--t), border-color var(--t);
+  white-space: nowrap;
+}
+.tab:hover{ color: var(--text); }
+.tab.active{ color: var(--navy); border-bottom-color: var(--navy); }
+@media (prefers-color-scheme: dark){
+  .tab.active{ color:#7aa7e0; border-bottom-color:#7aa7e0; }
+}
+.tab .num{
+  font-family: var(--mono);
+  font-size:11px;
+  background: var(--surface-2);
+  color: var(--text-3);
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  border:1px solid var(--border);
+}
+.tab.active .num{
+  background: var(--navy);
+  color:#fff;
+  border-color: var(--navy);
+}
+
+/* =========================================================
+   LAYOUT
+   ========================================================= */
+main{
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 40px 80px;
+}
+.module{ display:none; animation: fadeUp .35s ease both; }
+.module.active{ display:block; }
+@keyframes fadeUp{
+  from{ opacity:0; transform: translateY(6px); }
+  to{ opacity:1; transform: none; }
+}
+
+.module-head{
+  display:flex; justify-content:space-between; align-items:flex-end;
+  gap:24px;
+  padding-bottom:20px;
+  margin-bottom:24px;
+  border-bottom:1px solid var(--border);
+}
+.module-head h2{ font-size: 22px; }
+.module-head .sub{
+  font-size:13px; color: var(--text-2); margin-top:4px; max-width: 640px;
+}
+.module-head .tag{
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing:.12em; text-transform:uppercase;
+  color: var(--text-3);
+}
+
+/* Card primitive */
+.card{
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  box-shadow: var(--sh-1);
+  transition: border-color var(--t-2), box-shadow var(--t-2), transform var(--t-2);
+}
+.card.clickable{ cursor:pointer; }
+.card.clickable:hover{ border-color: var(--border-strong); box-shadow: var(--sh-2); }
+.card h3{ font-size:15px; }
+.card h4{ font-size:13px; color: var(--text-2); }
+
+/* Buttons */
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  padding: 9px 14px;
+  border-radius: var(--r);
+  border:1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size:13px; font-weight:500;
+  transition: all var(--t);
+}
+.btn:hover{ border-color: var(--navy); color: var(--navy); }
+.btn.primary{
+  background: var(--navy); color:#fff; border-color: var(--navy);
+}
+.btn.primary:hover{ background: var(--navy-2); border-color: var(--navy-2); color:#fff; }
+.btn.accent{
+  background: var(--orange); color:#fff; border-color: var(--orange);
+}
+.btn.accent:hover{ filter: brightness(.95); }
+.btn.ghost{ border-color: var(--border); }
+.btn.sm{ padding:6px 10px; font-size:12px; }
+
+.grid{ display:grid; gap:20px; }
+.grid-3{ grid-template-columns: repeat(3, minmax(0,1fr)); }
+.grid-2{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+
+/* =========================================================
+   ENTITY BOX (compartido)
+   ========================================================= */
+.entity{
+  border:1.5px solid var(--navy);
+  border-radius: var(--r);
+  background: var(--surface);
+  overflow:hidden;
+  min-width: 160px;
+  font-family: var(--mono);
+  font-size: 12px;
+  box-shadow: var(--sh-1);
+}
+.entity .name{
+  background: var(--navy);
+  color:#fff;
+  padding: 8px 12px;
+  font-weight:600;
+  letter-spacing:.02em;
+  font-size:12px;
+}
+.entity .field{
+  padding: 6px 12px;
+  border-top:1px solid var(--border);
+  display:flex; justify-content: space-between;
+  color: var(--text-2);
+}
+.entity .field:first-of-type{ border-top:0; }
+.entity .field .k{ color: var(--text); }
+.entity .field .t{ color: var(--text-3); font-size:11px; }
+.entity .field.pk .k::before{ content:"🔑 "; font-family: sans-serif; }
+.entity .field.fk .k::before{ content:"↗ "; color: var(--orange); }
+
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">MASTERCLASS · ACIEM · Sesión 02</div>
+    <h1>Del Modelo al Sistema</h1>
+    <div class="meta">
+      <span><b>Ing. Santiago Murillo Valencia</b> · docente</span>
+      <span>Duración <b>4 horas</b> · virtual</span>
+      <span>Diseña Procesos Autónomos con IA — Introducción a <b>n8n</b></span>
+    </div>
+    <div class="chips">
+      <span class="chip"><span class="dot"></span>Diagrama E-R</span>
+      <span class="chip"><span class="dot" style="background:var(--orange)"></span>UML</span>
+      <span class="chip"><span class="dot" style="background:var(--green)"></span>SQL</span>
+      <span class="chip"><span class="dot" style="background:var(--navy)"></span>API REST</span>
+      <span class="chip"><span class="dot" style="background:var(--orange)"></span>Puente a n8n</span>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     TABS
+     ========================================================= -->
+<nav class="tabs" role="tablist">
+  <div class="tabs-inner">
+    <button class="tab active" data-tab="m1"><span class="num">01</span> ER Interactivo</button>
+    <button class="tab" data-tab="m2"><span class="num">02</span> Constructor de Entidades</button>
+    <button class="tab" data-tab="m3"><span class="num">03</span> ER → SQL → API</button>
+    <button class="tab" data-tab="m4"><span class="num">04</span> ER vs UML</button>
+    <button class="tab" data-tab="m5"><span class="num">05</span> Quiz de Cardinalidad</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- =========================================================
+       MÓDULO 1 — ER INTERACTIVO
+       ========================================================= -->
+  <section class="module active" id="m1">
+    <div class="module-head">
+      <div>
+        <div class="tag">Módulo 01 · 35 min</div>
+        <h2>Relaciones y Cardinalidad</h2>
+        <div class="sub">Clic en cada tipo de relación para ver un ejemplo real. Observa cómo una relación <b>N:M</b> siempre genera una tabla intermedia cuando la llevamos a SQL.</div>
+      </div>
+    </div>
+
+    <div class="grid grid-3" id="rel-cards">
+      <!-- Cards insertadas por JS -->
+    </div>
+
+    <div class="card" style="margin-top:24px; padding:24px 28px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <h3 id="rel-title">Ejemplo: Usuario — Pedido (1:N)</h3>
+          <p id="rel-desc" style="color:var(--text-2); margin:6px 0 0; font-size:13px;">Un usuario puede tener muchos pedidos, pero cada pedido pertenece a un único usuario.</p>
+        </div>
+        <div id="rel-anim-ctrl" style="display:none;">
+          <button class="btn sm" id="replay-anim">↻ Reproducir animación</button>
+        </div>
+      </div>
+      <div id="rel-canvas" style="min-height:260px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding: 24px 0;"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MÓDULO 2 — CONSTRUCTOR DE ENTIDADES
+       ========================================================= -->
+  <section class="module" id="m2">
+    <div class="module-head">
+      <div>
+        <div class="tag">Módulo 02 · 45 min</div>
+        <h2>Constructor de Entidades</h2>
+        <div class="sub">Escribe el tipo de sistema que quieres modelar. El motor determinista sugiere entidades probables con atributos estándar. Añade, edita o elimina — y observa las relaciones.</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:22px;">
+      <label class="mono" style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3);">¿Qué vas a modelar?</label>
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <input id="system-input" type="text" placeholder="ej: app de delivery, clínica, e-commerce, reservas de hotel..."
+          style="flex:1; padding:12px 14px; border:1px solid var(--border-strong); border-radius:var(--r); background:var(--surface-2); color:var(--text); font-size:14px;">
+        <button class="btn primary" id="generate-entities">Sugerir entidades →</button>
+      </div>
+      <div id="suggestion-chips" style="margin-top:14px; display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="mono" style="font-size:11px; color:var(--text-3); align-self:center;">prueba →</span>
+        <!-- chips por JS -->
+      </div>
+    </div>
+
+    <div id="builder-workspace" style="margin-top:24px; display:none;">
+      <div id="template-banner" class="card" style="margin-bottom:16px; padding:14px 18px; display:none; border-left:3px solid var(--orange);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div class="mono" style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--orange);" id="tpl-label">Plantilla sugerida</div>
+            <div style="font-weight:600; margin-top:2px;" id="tpl-name">—</div>
+            <div style="font-size:12px; color:var(--text-2); margin-top:2px;" id="tpl-tagline">—</div>
+          </div>
+          <div style="font-family: var(--mono); font-size:11px; color:var(--text-3);" id="tpl-stats">—</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="grid-template-columns: 1fr 1.2fr;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:14px;">Entidades <span id="ent-count" style="color:var(--text-3); font-weight:400;"></span></h3>
+            <button class="btn sm ghost" id="add-entity">+ Añadir entidad</button>
+          </div>
+          <div id="entity-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+        <div>
+          <h3 style="font-size:14px; margin-bottom:12px;">Mapa de relaciones inferidas</h3>
+          <div class="card" style="padding:0; overflow:hidden; min-height:420px; background:var(--surface-2);">
+            <svg id="rel-map" width="100%" height="420" style="display:block;"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== PANEL DBML ========== -->
+      <div class="card" style="margin-top:24px; padding:0; overflow:hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border); background:var(--surface-2); flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:600; font-size:14px;">DBML para dbdiagram.io</div>
+            <div style="font-size:12px; color:var(--text-2); margin-top:2px;">Copia este código, pégalo en <span class="mono">dbdiagram.io</span> y verás el diagrama completo con relaciones y tipos.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn sm" id="dbml-copy">
+              <span id="dbml-copy-label">Copiar DBML</span>
+            </button>
+            <button class="btn sm" id="dbml-download">Descargar .dbml</button>
+            <a class="btn sm accent" href="https://dbdiagram.io/d" target="_blank" rel="noopener">Abrir dbdiagram.io ↗</a>
+          </div>
+        </div>
+        <pre id="dbml-out" class="code-block" style="margin:0; border-radius:0; max-height:480px; overflow:auto;"></pre>
+      </div>
+
+      <!-- ========== PUENTE A n8n ========== -->
+      <div class="card" style="margin-top:16px; padding:14px 18px; display:flex; gap:14px; align-items:flex-start;">
+        <div style="flex-shrink:0; width:32px; height:32px; background:var(--navy-soft); border-radius:var(--r); display:flex; align-items:center; justify-content:center; color:var(--navy); font-weight:600;">i</div>
+        <div>
+          <div style="font-size:13px; color:var(--text-2); line-height:1.5;">
+            Este DBML describe el <b>contrato de datos</b> de tu sistema. Cada tabla se convertirá en un nodo <span class="mono">Postgres</span> / <span class="mono">MySQL</span> en n8n;
+            cada relación, en un <span class="mono">lookup</span>. Empieza aquí para que tus workflows hablen el mismo lenguaje que tu base de datos.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MÓDULO 3 — VISUALIZADOR ER → SQL → API
+       ========================================================= -->
+  <section class="module" id="m3">
+    <div class="module-head">
+      <div>
+        <div class="tag">Módulo 03 · 40 min</div>
+        <h2>ER → SQL → API REST</h2>
+        <div class="sub">La misma entidad a través de tres capas. Cambia el nombre, añade campos, y observa cómo la definición se propaga al SQL y a los endpoints.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn sm" data-preset="cliente">Cliente</button>
+        <button class="btn sm" data-preset="producto">Producto</button>
+        <button class="btn sm" data-preset="reserva">Reserva</button>
+      </div>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe-col">
+        <div class="pipe-tag"><span class="pipe-num">1</span> Entidad (ER)</div>
+        <div class="pipe-body">
+          <input id="e3-name" class="mono" value="Cliente" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--surface); color:var(--text); font-size:13px; margin-bottom:12px;">
+          <div id="e3-fields" class="e3-fields"></div>
+          <button class="btn sm ghost" id="e3-add" style="margin-top:10px; width:100%;">+ Campo</button>
+        </div>
+      </div>
+
+      <div class="pipe-arrow" data-arrow="1"></div>
+
+      <div class="pipe-col">
+        <div class="pipe-tag"><span class="pipe-num">2</span> SQL</div>
+        <div class="pipe-body">
+          <pre id="sql-out" class="code-block"></pre>
+        </div>
+      </div>
+
+      <div class="pipe-arrow" data-arrow="2"></div>
+
+      <div class="pipe-col">
+        <div class="pipe-tag"><span class="pipe-num">3</span> API REST</div>
+        <div class="pipe-body">
+          <div id="api-out"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:24px; padding:18px 22px; display:flex; gap:16px; align-items:flex-start;">
+      <div style="flex-shrink:0; width:36px; height:36px; background:var(--orange-soft); border-radius:var(--r); display:flex; align-items:center; justify-content:center; color:var(--orange); font-weight:600;">→</div>
+      <div>
+        <h3 style="font-size:14px;">Puente a n8n</h3>
+        <p style="margin:4px 0 0; font-size:13px; color:var(--text-2);">En n8n, cada uno de estos endpoints se convierte en un nodo <b>HTTP Request</b>. El nodo <b>Webhook</b> expone tu propio CRUD; el nodo <b>Postgres</b> actúa sobre el SQL directamente. El contrato que acabas de definir es el contrato que consumirán tus workflows.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MÓDULO 4 — COMPARADOR ER vs UML
+       ========================================================= -->
+  <section class="module" id="m4">
+    <div class="module-head">
+      <div>
+        <div class="tag">Módulo 04 · 30 min</div>
+        <h2>ER vs Clases UML</h2>
+        <div class="sub">Dos lentes sobre el mismo dominio. El ER describe <b>datos en reposo</b>; UML describe <b>objetos con comportamiento</b>.</div>
+      </div>
+      <div class="toggle-group" id="view-toggle">
+        <button class="tg on" data-view="both">Ambos</button>
+        <button class="tg" data-view="er">Solo ER</button>
+        <button class="tg" data-view="uml">Solo UML</button>
+      </div>
+    </div>
+
+    <div class="grid grid-2" id="compare-grid">
+      <div class="card compare-panel" data-panel="er">
+        <div class="panel-head">
+          <span class="panel-tag" style="background:var(--navy-soft); color:var(--navy);">DIAGRAMA ER</span>
+          <span class="panel-sub">Tabla · Datos</span>
+        </div>
+        <div style="display:flex; justify-content:center; padding:20px 0;">
+          <div class="entity" style="min-width:240px;">
+            <div class="name">USUARIO</div>
+            <div class="field pk"><span class="k">id</span><span class="t">int</span></div>
+            <div class="field"><span class="k">nombre</span><span class="t">varchar(80)</span></div>
+            <div class="field"><span class="k">email</span><span class="t">varchar(120)</span></div>
+            <div class="field"><span class="k">password_hash</span><span class="t">varchar(255)</span></div>
+            <div class="field"><span class="k">fecha_registro</span><span class="t">timestamp</span></div>
+            <div class="field fk"><span class="k">rol_id</span><span class="t">int</span></div>
+          </div>
+        </div>
+        <ul class="panel-notes">
+          <li><b>Atributos</b> — columnas con tipo de dato</li>
+          <li><b>PK</b> identificador único</li>
+          <li><b>FK</b> flecha hacia otra entidad</li>
+          <li><b>Sin comportamiento</b> — solo estructura</li>
+        </ul>
+      </div>
+
+      <div class="card compare-panel" data-panel="uml">
+        <div class="panel-head">
+          <span class="panel-tag" style="background:var(--orange-soft); color:var(--orange);">CLASE UML</span>
+          <span class="panel-sub">Objeto · Comportamiento</span>
+        </div>
+        <div style="display:flex; justify-content:center; padding:20px 0;">
+          <div class="uml-class">
+            <div class="uml-head">Usuario</div>
+            <div class="uml-sec">
+              <div>- id: int</div>
+              <div>- nombre: String</div>
+              <div>- email: String</div>
+              <div>- passwordHash: String</div>
+              <div>- fechaRegistro: DateTime</div>
+              <div>- rol: Rol</div>
+            </div>
+            <div class="uml-sec">
+              <div>+ autenticar(pwd): boolean</div>
+              <div>+ cambiarPassword(nueva)</div>
+              <div>+ tienePermiso(p): boolean</div>
+              <div>+ enviarNotificacion(msg)</div>
+            </div>
+          </div>
+        </div>
+        <ul class="panel-notes">
+          <li><b>Atributos + Métodos</b> — datos y comportamiento juntos</li>
+          <li><b>Visibilidad</b>: <span class="mono">-</span> privado, <span class="mono">+</span> público</li>
+          <li><b>Asociación</b>: <span class="mono">rol: Rol</span> — referencia a otro objeto</li>
+          <li><b>Pensado para OOP</b> — hereda, compone, implementa</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+      <h3 style="font-size:14px; margin-bottom:12px;">Equivalencias clave</h3>
+      <div class="equiv-grid">
+        <div><span class="q">Atributo de entidad</span><span class="arrow">↔</span><span class="a">Atributo de clase</span></div>
+        <div><span class="q">Llave primaria (PK)</span><span class="arrow">↔</span><span class="a">Identidad del objeto</span></div>
+        <div><span class="q">Llave foránea (FK)</span><span class="arrow">↔</span><span class="a">Asociación / referencia</span></div>
+        <div><span class="q">Relación N:M + tabla puente</span><span class="arrow">↔</span><span class="a">Colección bidireccional</span></div>
+        <div><span class="q">Stored procedure / trigger</span><span class="arrow">↔</span><span class="a">Método de clase</span></div>
+        <div><span class="q">Constraint CHECK</span><span class="arrow">↔</span><span class="a">Validación en setter</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MÓDULO 5 — QUIZ
+       ========================================================= -->
+  <section class="module" id="m5">
+    <div class="module-head">
+      <div>
+        <div class="tag">Módulo 05 · 20 min</div>
+        <h2>Quiz de Cardinalidad</h2>
+        <div class="sub">Cinco escenarios. Elige la cardinalidad correcta y recibe retroalimentación inmediata.</div>
+      </div>
+      <div id="quiz-progress" class="mono" style="font-size:12px; color:var(--text-3);">Pregunta 1 / 5</div>
+    </div>
+
+    <div class="quiz-shell">
+      <div id="quiz-body"></div>
+      <div id="quiz-result" style="display:none;"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- =========================================================
+     ESTILOS ESPECÍFICOS DE MÓDULOS
+     ========================================================= -->
+<style>
+/* Módulo 1 — Cards de relación */
+.rel-card{
+  position:relative;
+}
+.rel-card.active{
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--navy) 15%, transparent);
+}
+.rel-card .rel-symbol{
+  font-family: var(--mono);
+  font-size:22px;
+  font-weight:600;
+  color: var(--navy);
+  letter-spacing:.04em;
+}
+.rel-card.active .rel-symbol{ color: var(--orange); }
+.rel-card h3{ margin-top:8px; }
+.rel-card p{ font-size:13px; color: var(--text-2); margin:6px 0 0; }
+.rel-card .examples{
+  margin-top:14px;
+  display:flex; flex-wrap:wrap; gap:6px;
+}
+.rel-card .ex-pill{
+  font-family: var(--mono);
+  font-size:11px;
+  padding:3px 8px;
+  border-radius:99px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  border:1px solid var(--border);
+}
+
+/* =========================================================
+   Módulo 1 · DIAGRAMA N:M EXTENDIDO
+   ========================================================= */
+.nm-canvas{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.nm-flow{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  flex-wrap: nowrap;
+  width: 100%;
+  padding: 14px 0 4px;
+}
+.nm-col{ flex: 0 0 auto; }
+.nm-col.bridge .entity{
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 12%, transparent);
+  animation: bridgePulse 2.2s ease-out infinite;
+}
+.nm-col.bridge .entity .name{
+  background: var(--orange);
+}
+@keyframes bridgePulse{
+  0%, 100%{ box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 12%, transparent); }
+  50%{ box-shadow: 0 0 0 6px color-mix(in srgb, var(--orange) 20%, transparent); }
+}
+.nm-conn{
+  position: relative;
+  flex: 1 1 80px;
+  min-width: 60px;
+  max-width: 140px;
+  height: 2px;
+  background: var(--navy);
+  margin: 0 6px;
+}
+.nm-conn::before, .nm-conn::after{
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--orange);
+  position: absolute;
+  top: -14px;
+  padding: 2px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  line-height: 1;
+}
+.nm-conn::before{ content: attr(data-l); left: -4px; }
+.nm-conn::after{ content: attr(data-r); right: -4px; }
+
+.nm-formula{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 22px;
+  background: var(--surface-2);
+  border-radius: var(--r);
+  border: 1px dashed var(--border-strong);
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text-2);
+}
+.nm-formula .piece{
+  padding: 3px 10px;
+  background: var(--surface);
+  border: 1px solid var(--navy);
+  color: var(--navy);
+  border-radius: 4px;
+  font-weight: 600;
+}
+.nm-formula .equals{ color: var(--text-3); }
+.nm-formula .result{
+  padding: 3px 10px;
+  background: var(--orange);
+  color: #fff;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.nm-formula .note{
+  flex-basis: 100%;
+  margin: 6px 0 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.nm-sample{
+  width: 100%;
+  max-width: 720px;
+  animation: fadeUp .5s ease .3s both;
+}
+.nm-sample-head{
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--orange);
+  text-align: center;
+  margin-bottom: 10px;
+}
+.nm-sample-table{
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.nm-sample-table th{
+  background: var(--navy);
+  color: #fff;
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: .03em;
+}
+.nm-sample-table td{
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+.nm-sample-table tr:nth-child(even) td{ background: var(--surface-2); }
+.nm-sample-table .fk-val{
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  margin-right: 6px;
+}
+.nm-sample-table .fk-val.l{ background: var(--navy-soft); color: var(--navy); }
+.nm-sample-table .fk-val.r{ background: var(--orange-soft); color: var(--orange); }
+.nm-sample-table .fk-hint{ color: var(--text-3); font-family: var(--sans); font-size: 11px; }
+.nm-sample-note{
+  margin: 12px 4px 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.55;
+  text-align: center;
+}
+.nm-sample-note b{ color: var(--orange); font-family: var(--mono); font-weight: 600; }
+
+/* Responsive: apilar verticalmente en móvil */
+@media (max-width: 760px){
+  .nm-flow{ flex-direction: column; gap: 6px; }
+  .nm-conn{
+    width: 2px; height: 40px; max-width: none;
+    margin: 2px 0;
+  }
+  .nm-conn::before, .nm-conn::after{
+    top: auto; left: 50% !important; right: auto !important;
+    transform: translateX(-50%);
+  }
+  .nm-conn::before{ top: -3px; }
+  .nm-conn::after{ top: auto; bottom: -3px; }
+}
+
+/* Módulo 2 — Builder */
+.sug-chip{
+  font-family: var(--mono);
+  font-size:11px;
+  padding:4px 10px;
+  border:1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: all var(--t);
+}
+.sug-chip:hover{ border-color: var(--navy); color: var(--navy); }
+.ent-row{
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  transition: border-color var(--t);
+}
+.ent-row:hover{ border-color: var(--border-strong); }
+.ent-row .top{
+  display:flex; gap:8px; align-items:center;
+}
+.ent-row input.ent-name{
+  flex:1;
+  font-family: var(--mono);
+  font-weight:600;
+  font-size:13px;
+  background: transparent;
+  border:0;
+  color: var(--text);
+  padding:4px 0;
+  border-bottom: 1px dashed transparent;
+}
+.ent-row input.ent-name:hover,
+.ent-row input.ent-name:focus{
+  border-bottom-color: var(--border-strong); outline:none;
+}
+.ent-row .del{
+  background:transparent; border:0; color:var(--text-3); cursor:pointer; font-size:16px;
+  padding:2px 6px; border-radius:4px;
+}
+.ent-row .del:hover{ background: var(--red-soft); color: var(--red); }
+.ent-row .attrs{
+  margin-top:8px;
+  font-family: var(--mono); font-size:11px;
+  color: var(--text-3);
+  display:flex; gap:6px; flex-wrap:wrap;
+}
+.ent-row .attrs span{
+  padding: 2px 6px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+.ent-row .attrs span.pk{
+  background: var(--navy-soft);
+  color: var(--navy);
+  font-weight: 600;
+}
+.ent-row .attrs span.fk{
+  background: var(--orange-soft);
+  color: var(--orange);
+  border-color: color-mix(in srgb, var(--orange) 30%, transparent);
+}
+.ent-row .attrs span.unique{
+  background: var(--green-soft);
+  color: var(--green);
+}
+.ent-row .attrs span.idx{
+  background: transparent;
+  color: var(--text-3);
+  border: 1px dashed var(--border-strong);
+}
+.ent-row .ent-meta{
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: .04em;
+  padding: 2px 6px;
+  background: var(--surface-2);
+  border-radius: 4px;
+}
+
+/* Banner de template sugerido */
+#template-banner .mono{ line-height: 1.4; }
+
+@media (prefers-color-scheme: dark){
+  .ent-row .attrs span.pk{ color: #7aa7e0; }
+  .ent-row .attrs span.fk{ color: #f09d45; }
+}
+
+/* Módulo 3 — Pipeline */
+.pipeline{
+  display:grid;
+  grid-template-columns: 1fr 32px 1fr 32px 1fr;
+  gap: 0;
+  align-items: stretch;
+}
+.pipe-col{
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius: var(--r);
+  overflow:hidden;
+  display:flex; flex-direction:column;
+}
+.pipe-tag{
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-family: var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  display:flex; align-items:center; gap:10px;
+}
+.pipe-num{
+  width:22px; height:22px; border-radius:50%;
+  background: var(--navy); color:#fff;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:600;
+}
+.pipe-body{ padding: 16px; flex:1; }
+.pipe-arrow{
+  position: relative;
+  align-self:center;
+  width: 32px; height: 2px;
+  background: var(--border-strong);
+}
+.pipe-arrow::after{
+  content:""; position:absolute; right:-1px; top:-4px;
+  width:0; height:0;
+  border-left:8px solid var(--border-strong);
+  border-top:5px solid transparent; border-bottom:5px solid transparent;
+}
+.pipe-arrow.flow{ animation: pulseArrow 1.4s ease infinite; }
+@keyframes pulseArrow{
+  0%,100%{ background: var(--border-strong); }
+  50%{ background: var(--orange); }
+}
+.pipe-arrow.flow::after{ animation: pulseArrowTip 1.4s ease infinite; }
+@keyframes pulseArrowTip{
+  0%,100%{ border-left-color: var(--border-strong); }
+  50%{ border-left-color: var(--orange); }
+}
+
+.e3-fields .fld{
+  display:grid;
+  grid-template-columns: 1fr 100px 24px;
+  gap:6px;
+  margin-bottom: 6px;
+}
+.e3-fields input, .e3-fields select{
+  width:100%;
+  padding:6px 8px;
+  border:1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: var(--mono);
+  font-size:12px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.e3-fields .del-fld{
+  background:transparent; border:0; color:var(--text-3); cursor:pointer;
+}
+.e3-fields .del-fld:hover{ color: var(--red); }
+
+.code-block{
+  margin:0;
+  padding: 14px;
+  background: #0e1218;
+  color: #d9e0ea;
+  border-radius: var(--r-sm);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+  overflow-x:auto;
+  min-height: 180px;
+}
+.code-block .kw{ color:#82b7ff; }
+.code-block .ty{ color:#e09c5a; }
+.code-block .com{ color:#6b7487; font-style:italic; }
+.code-block .pk{ color:#9cd39c; }
+
+.api-row{
+  display:flex; align-items:center; gap:10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  margin-bottom: 8px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.api-row .verb{
+  min-width: 54px;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 4px;
+  color:#fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing:.06em;
+}
+.v-GET{ background:#3b82b5; }
+.v-POST{ background: var(--green); }
+.v-PUT{ background:#b58a3b; }
+.v-PATCH{ background:#8a5ab5; }
+.v-DELETE{ background: var(--red); }
+.api-row .path{ color: var(--text); }
+.api-row .desc{ margin-left:auto; color: var(--text-3); font-family: var(--sans); font-size: 11px; }
+
+/* Módulo 4 */
+.toggle-group{
+  display:inline-flex;
+  background: var(--surface-2);
+  border:1px solid var(--border);
+  border-radius: var(--r);
+  padding:3px;
+}
+.tg{
+  appearance:none; border:0; background:transparent;
+  padding: 6px 12px;
+  font-size:12px; color: var(--text-2);
+  border-radius: 5px;
+  transition: all var(--t);
+  cursor:pointer;
+}
+.tg.on{ background: var(--navy); color:#fff; }
+.compare-panel{ transition: opacity var(--t-2), transform var(--t-2); }
+.compare-panel.hide{ display:none; }
+#compare-grid.single{ grid-template-columns: minmax(0, 640px); justify-content:center; }
+
+.panel-head{ display:flex; align-items:center; gap:12px; padding-bottom:12px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.panel-tag{ font-family: var(--mono); font-size:11px; letter-spacing:.1em; padding: 3px 8px; border-radius: 4px; font-weight:600; }
+.panel-sub{ font-size: 12px; color: var(--text-3); }
+.panel-notes{ margin: 12px 0 0; padding:0; list-style:none; font-size:13px; color: var(--text-2); }
+.panel-notes li{ padding: 6px 0; border-top: 1px dashed var(--border); }
+.panel-notes li:first-child{ border-top:0; }
+
+.uml-class{
+  min-width: 280px;
+  border: 1.5px solid var(--orange);
+  border-radius: var(--r);
+  background: var(--surface);
+  overflow:hidden;
+  box-shadow: var(--sh-1);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.uml-head{
+  background: var(--orange);
+  color:#fff;
+  padding: 10px 14px;
+  font-weight: 600;
+  text-align:center;
+  font-family: var(--sans);
+  letter-spacing:.02em;
+}
+.uml-sec{
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  color: var(--text-2);
+}
+.uml-sec div{ padding: 2px 0; }
+
+.equiv-grid{
+  display:grid; grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 2px;
+  background: var(--border);
+  border:1px solid var(--border);
+  border-radius: var(--r);
+  overflow:hidden;
+}
+.equiv-grid > div{
+  background: var(--surface);
+  padding: 12px 14px;
+  display:grid;
+  grid-template-columns: 1fr 30px 1fr;
+  gap: 8px;
+  font-size: 13px;
+}
+.equiv-grid .q{ color: var(--navy); font-weight:500; }
+.equiv-grid .arrow{ color: var(--text-3); text-align:center; }
+.equiv-grid .a{ color: var(--orange); font-weight:500; }
+@media (prefers-color-scheme: dark){
+  .equiv-grid .q{ color:#7aa7e0; }
+  .equiv-grid .a{ color:#f09d45; }
+}
+
+/* Módulo 5 — Quiz */
+.quiz-shell{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 28px 32px;
+  box-shadow: var(--sh-1);
+}
+.q-scenario{
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 500;
+  padding: 22px 24px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--orange);
+  border-radius: var(--r);
+  margin-bottom: 20px;
+}
+.q-options{
+  display:grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin-bottom: 18px;
+}
+.q-opt{
+  padding: 18px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--t);
+  font-family: inherit;
+  color: var(--text);
+}
+.q-opt:hover{ border-color: var(--navy); transform: translateY(-1px); }
+.q-opt .sym{
+  font-family: var(--mono);
+  font-size:18px; font-weight:600;
+  color: var(--navy);
+  display:block; margin-bottom:4px;
+}
+.q-opt .label{ font-size:13px; color: var(--text-2); }
+.q-opt.correct{ border-color: var(--green); background: var(--green-soft); }
+.q-opt.correct .sym{ color: var(--green); }
+.q-opt.wrong{ border-color: var(--red); background: var(--red-soft); }
+.q-opt.wrong .sym{ color: var(--red); }
+.q-opt:disabled{ cursor: default; transform:none; }
+
+.q-feedback{
+  padding: 16px 18px;
+  border-radius: var(--r);
+  margin-top: 14px;
+  font-size: 13px;
+  display:none;
+  animation: fadeUp .3s ease;
+}
+.q-feedback.show{ display:block; }
+.q-feedback.ok{ background: var(--green-soft); color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 30%, transparent); }
+.q-feedback.err{ background: var(--red-soft); color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 30%, transparent); }
+.q-feedback b{ display:block; margin-bottom:4px; }
+
+.q-nav{ display:flex; justify-content: space-between; margin-top: 18px; align-items:center; }
+.q-dots{ display:flex; gap: 6px; }
+.q-dots .dot{ width: 10px; height: 10px; border-radius:50%; background: var(--border); transition: background var(--t); }
+.q-dots .dot.done{ background: var(--navy); }
+.q-dots .dot.cur{ background: var(--orange); transform: scale(1.3); }
+
+.q-final{ text-align:center; padding: 28px 16px; }
+.q-final .score{
+  font-family: var(--mono);
+  font-size: 56px;
+  font-weight: 600;
+  color: var(--navy);
+  line-height:1;
+  margin-bottom: 8px;
+}
+.q-final .msg{ font-size: 16px; color: var(--text); margin-bottom: 6px; }
+.q-final .sub-msg{ font-size: 13px; color: var(--text-2); max-width:480px; margin: 0 auto 20px; }
+
+/* SVG minimap (módulo 2) */
+#rel-map line.rel-line{
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+#rel-map .ent-node rect{
+  fill: var(--surface);
+  stroke: var(--navy);
+  stroke-width: 1.5;
+  rx: 6;
+}
+#rel-map .ent-node text{
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--navy);
+}
+@media (prefers-color-scheme: dark){
+  #rel-map .ent-node text{ fill:#7aa7e0; }
+  #rel-map .ent-node rect{ stroke:#7aa7e0; }
+}
+#rel-map .cardinality{
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--orange);
+  font-weight: 600;
+}
+
+/* Mini diagramas (módulo 1 canvas) */
+.mini-diagram{
+  display:flex; align-items:center; gap:32px;
+  flex-wrap: wrap; justify-content: center;
+}
+.mini-diagram .connector{
+  display:flex; flex-direction:column; align-items:center;
+  position: relative;
+  min-width: 120px;
+}
+.mini-diagram .connector .card-line{
+  height: 2px; width: 100%;
+  background: var(--navy);
+  position: relative;
+}
+.mini-diagram .connector .card-line::before,
+.mini-diagram .connector .card-line::after{
+  content: attr(data-l);
+  position: absolute;
+  top: -22px;
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+  color: var(--orange);
+  padding: 1px 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.mini-diagram .connector .card-line::before{ left: 0; }
+.mini-diagram .connector .card-line::after{ content: attr(data-r); right: 0; }
+.mini-diagram .connector .verb{
+  margin-top: 10px; font-size: 12px; color: var(--text-3);
+  font-family: var(--mono);
+}
+.nm-bridge{
+  animation: bridgeDrop .6s ease both;
+  animation-delay: .35s;
+}
+@keyframes bridgeDrop{
+  from{ opacity:0; transform: translateY(-10px); }
+  to{ opacity:1; transform: none; }
+}
+
+/* =========================================================
+   RESPONSIVE — tablet y móvil
+   ========================================================= */
+@media (max-width: 960px){
+  .hero{ padding: 22px 20px 16px; }
+  .hero h1{ font-size: 24px; }
+  .hero .meta{ gap: 14px; font-size: 12px; }
+  .tabs-inner{ padding: 0 20px; }
+  main{ padding: 24px 20px 60px; }
+
+  .module-head{
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .grid-3{ grid-template-columns: 1fr; }
+  .grid-2{ grid-template-columns: 1fr !important; }
+
+  /* Pipeline: columnas apiladas, flechas rotadas 90° */
+  .pipeline{
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .pipe-arrow{
+    width: 2px; height: 28px;
+    justify-self: center;
+    margin: 0;
+  }
+  .pipe-arrow::after{
+    right: -4px; top: auto; bottom: -1px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 8px solid var(--border-strong);
+    border-bottom: 0;
+  }
+  .pipe-arrow.flow::after{
+    animation: pulseArrowTipV 1.4s ease infinite;
+  }
+  @keyframes pulseArrowTipV{
+    0%,100%{ border-top-color: var(--border-strong); }
+    50%{ border-top-color: var(--orange); }
+  }
+
+  .q-options{ grid-template-columns: 1fr; }
+  .equiv-grid{ grid-template-columns: 1fr; }
+  .equiv-grid > div{ grid-template-columns: 1fr 20px 1fr; font-size: 12px; }
+
+  .quiz-shell{ padding: 20px 18px; }
+  .q-scenario{ font-size: 15px; padding: 16px 18px; }
+
+  /* Builder workspace: columnas apiladas */
+  #builder-workspace .grid-2{ grid-template-columns: 1fr !important; }
+  #rel-map{ height: 320px; }
+
+  /* Entity box y UML un poco más compactos */
+  .entity, .uml-class{ min-width: 0; width: 100%; max-width: 320px; }
+  .mini-diagram{ gap: 16px; }
+  .mini-diagram .connector{ min-width: 100px; }
+}
+
+@media (max-width: 520px){
+  .hero{ padding: 18px 16px 14px; }
+  .hero h1{ font-size: 20px; }
+  .hero .chips{ gap: 6px; }
+  .tab{ padding: 14px 10px 12px; font-size: 12px; }
+  .tabs-inner{ padding: 0 12px; }
+  main{ padding: 20px 16px 48px; }
+  .card{ padding: 16px; }
+
+  .q-final .score{ font-size: 44px; }
+}
+
+/* Permitir que elementos largos no rompan scroll horizontal */
+html, body{ overflow-x: hidden; }
+.code-block{ max-width: 100%; }
+</style>
+
+<!-- =========================================================
+     SCRIPTS — lógica por módulo
+     ========================================================= -->
+<script src="templates.js"></script>
+<script src="modules.js"></script>
+
+</body>
+</html>
