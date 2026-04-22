@@ -228,6 +228,28 @@
   const dbmlCopyLbl = document.getElementById('dbml-copy-label');
   const dbmlDlBtn   = document.getElementById('dbml-download');
 
+  // Panel de sugerencias
+  const sugCard     = document.getElementById('rel-suggestions-card');
+  const sugList     = document.getElementById('rel-suggestions-list');
+  const sugCount    = document.getElementById('rel-sug-count');
+  const sugApplyAll = document.getElementById('rel-sug-apply-all');
+
+  // Set de índices expandidos (se conserva entre renders)
+  const expandedSet = new Set();
+  // Set de ids de sugerencias descartadas por el usuario
+  const dismissedSugs = new Set();
+
+  // Tipos comunes en el editor
+  const COMMON_TYPES = [
+    'integer', 'bigint', 'serial',
+    'varchar(40)', 'varchar(80)', 'varchar(120)', 'varchar(255)',
+    'text',
+    'decimal(10,2)', 'decimal(12,2)', 'numeric',
+    'boolean',
+    'date', 'timestamp', 'time',
+    'uuid', 'json', 'jsonb'
+  ];
+
   if (!input || !window.DOMAIN_TEMPLATES) return;
 
   // Chips rápidos — incluyen el dominio "estrella" de finanzas
@@ -292,7 +314,7 @@
   genBtn.addEventListener('click', generate);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
 
-  /* ---------- Añadir entidad en blanco ---------- */
+  /* ---------- Añadir entidad en blanco (expandida) ---------- */
   addBtn.addEventListener('click', () => {
     const base = 'nueva_entidad_' + (state.length + 1);
     state.push({
@@ -302,7 +324,19 @@
         { k: 'nombre', t: 'varchar(120)', nn: true }
       ]
     });
+    // Abrir el editor de la entidad recién creada
+    expandedSet.add(state.length - 1);
     renderAll();
+    // Llevar foco al nombre de la nueva entidad
+    setTimeout(() => {
+      const rows = list.querySelectorAll('.ent-row');
+      const last = rows[rows.length - 1];
+      if (last) {
+        const ni = last.querySelector('input.ent-name');
+        if (ni) { ni.focus(); ni.select(); }
+        last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }, 0);
   });
 
   /* ---------- Render UI ---------- */
@@ -319,6 +353,7 @@
 
     drawMap();
     renderDBML();
+    renderSuggestions();
   }
 
   function totalFieldCount() {
@@ -327,7 +362,7 @@
 
   function buildEntityRow(e, idx) {
     const row = document.createElement('div');
-    row.className = 'ent-row';
+    row.className = 'ent-row' + (expandedSet.has(idx) ? ' expanded' : '');
 
     const fieldChips = (e.fields || []).map(f => {
       const cls = ['attr'];
@@ -345,27 +380,177 @@
       ? `<span class="attr idx" title="Índice compuesto">idx: ${e.indexes[0].cols.join('+')}${e.indexes[0].pk ? ' [pk]' : ''}</span>`
       : '';
 
+    const colCount = (e.fields || []).length;
+    const colLabel = `${colCount} col${colCount === 1 ? '' : 's'}`;
+
     row.innerHTML = `
       <div class="top">
+        <button class="expand" title="Editar atributos"><span class="arrow">▸</span> editar</button>
         <input class="ent-name" value="${escapeHtml(e.name)}" data-idx="${idx}">
-        <span class="ent-meta mono">${(e.fields || []).length} col${(e.fields || []).length === 1 ? '' : 's'}</span>
+        <span class="ent-meta mono">${colLabel}</span>
         <button class="del" title="Eliminar entidad">✕</button>
       </div>
       <div class="attrs">
         ${fieldChips}${idxBadge}
       </div>
+      <div class="editor">
+        <div class="editor-head">Atributos · nombre / tipo / flags / FK</div>
+        <div class="flds-wrap"></div>
+        <button class="add-fld" type="button">+ Añadir atributo</button>
+      </div>
     `;
 
+    // Eliminar entidad
     row.querySelector('.del').addEventListener('click', () => {
       state.splice(idx, 1);
+      // Reindexar expansión (quitar el borrado y shiftear mayores)
+      const next = new Set();
+      expandedSet.forEach(i => {
+        if (i < idx) next.add(i);
+        else if (i > idx) next.add(i - 1);
+      });
+      expandedSet.clear();
+      next.forEach(i => expandedSet.add(i));
       renderAll();
     });
+
+    // Renombrar entidad
     row.querySelector('.ent-name').addEventListener('input', (ev) => {
       state[idx].name = (ev.target.value || 'sin_nombre').replace(/\s+/g, '_').toLowerCase();
       renderAll();
     });
 
+    // Toggle expandir
+    row.querySelector('.expand').addEventListener('click', () => {
+      if (expandedSet.has(idx)) expandedSet.delete(idx);
+      else expandedSet.add(idx);
+      renderAll();
+    });
+
+    // Editor de atributos (solo si está expandida — ahorra DOM)
+    if (expandedSet.has(idx)) {
+      const wrap = row.querySelector('.flds-wrap');
+      (e.fields || []).forEach((f, fi) => {
+        wrap.appendChild(buildFieldRow(idx, fi, f));
+      });
+      row.querySelector('.add-fld').addEventListener('click', () => {
+        const base = suggestNewFieldName(e.fields || []);
+        state[idx].fields = state[idx].fields || [];
+        state[idx].fields.push({ k: base, t: 'varchar(120)' });
+        renderAll();
+      });
+    }
+
     return row;
+  }
+
+  /* ---------- Fila de atributo ---------- */
+  function buildFieldRow(entIdx, fldIdx, f) {
+    const row = document.createElement('div');
+    row.className = 'fld-row';
+
+    // Opciones de FK: todas las otras entidades (.id)
+    const fkOptions = ['<option value="">— sin FK —</option>']
+      .concat(state
+        .map((ent, i) => i !== entIdx ? ent : null)
+        .filter(Boolean)
+        .map(ent => {
+          const ref = `${ent.name}.id`;
+          const selected = f.ref === ref ? 'selected' : '';
+          return `<option value="${escapeHtml(ref)}" ${selected}>→ ${escapeHtml(ent.name)}.id</option>`;
+        })).join('');
+
+    const typeOpts = COMMON_TYPES.map(t =>
+      `<option ${t === f.t ? 'selected' : ''}>${t}</option>`
+    ).join('');
+    // Si el tipo actual no está en la lista común, lo añadimos arriba
+    const customType = (f.t && !COMMON_TYPES.includes(f.t))
+      ? `<option selected>${escapeHtml(f.t)}</option>`
+      : '';
+
+    row.innerHTML = `
+      <input type="text" class="fld-k" value="${escapeHtml(f.k || '')}" placeholder="nombre_columna">
+      <select class="fld-t">${customType}${typeOpts}</select>
+      <div class="fld-flags">
+        <label class="${f.pk ? 'on' : ''}" title="Primary Key">
+          <input type="checkbox" class="f-pk" ${f.pk ? 'checked' : ''}>PK
+        </label>
+        <label class="${f.nn ? 'on' : ''}" title="NOT NULL">
+          <input type="checkbox" class="f-nn" ${f.nn ? 'checked' : ''}>NN
+        </label>
+        <label class="${f.unique ? 'on' : ''}" title="UNIQUE">
+          <input type="checkbox" class="f-un" ${f.unique ? 'checked' : ''}>UQ
+        </label>
+        <label class="${f.inc ? 'on' : ''}" title="Auto-increment">
+          <input type="checkbox" class="f-inc" ${f.inc ? 'checked' : ''}>AI
+        </label>
+        <select class="fld-ref" title="Foreign Key">${fkOptions}</select>
+      </div>
+      <button class="del-fld" title="Eliminar atributo">✕</button>
+    `;
+
+    // Nombre del atributo
+    row.querySelector('.fld-k').addEventListener('input', (ev) => {
+      state[entIdx].fields[fldIdx].k = (ev.target.value || 'col').replace(/\s+/g, '_').toLowerCase();
+      // No re-renderizar entera para no perder foco; actualizamos lo mínimo
+      partialRefresh();
+    });
+    row.querySelector('.fld-k').addEventListener('blur', renderAll);
+
+    // Tipo
+    row.querySelector('.fld-t').addEventListener('change', (ev) => {
+      state[entIdx].fields[fldIdx].t = ev.target.value;
+      renderAll();
+    });
+
+    // Flags
+    const bindFlag = (sel, key) => {
+      row.querySelector(sel).addEventListener('change', (ev) => {
+        if (ev.target.checked) state[entIdx].fields[fldIdx][key] = true;
+        else delete state[entIdx].fields[fldIdx][key];
+        renderAll();
+      });
+    };
+    bindFlag('.f-pk',  'pk');
+    bindFlag('.f-nn',  'nn');
+    bindFlag('.f-un',  'unique');
+    bindFlag('.f-inc', 'inc');
+
+    // FK
+    row.querySelector('.fld-ref').addEventListener('change', (ev) => {
+      const v = ev.target.value;
+      if (v) state[entIdx].fields[fldIdx].ref = v;
+      else delete state[entIdx].fields[fldIdx].ref;
+      renderAll();
+    });
+
+    // Borrar atributo
+    row.querySelector('.del-fld').addEventListener('click', () => {
+      state[entIdx].fields.splice(fldIdx, 1);
+      renderAll();
+    });
+
+    return row;
+  }
+
+  // Re-render ligero: solo chips de la entidad y panel DBML/sugerencias (evita
+  // perder el foco del input mientras el usuario escribe el nombre del atributo)
+  function partialRefresh() {
+    // Actualizar contador
+    countEl.textContent = `(${state.length})`;
+    tplStats.textContent = `${state.length} tablas · ${totalFieldCount()} columnas`;
+    drawMap();
+    renderDBML();
+    renderSuggestions();
+  }
+
+  function suggestNewFieldName(fields) {
+    const existing = new Set(fields.map(f => f.k));
+    const candidates = ['descripcion', 'fecha', 'estado', 'monto', 'activo', 'notas', 'codigo'];
+    for (const c of candidates) if (!existing.has(c)) return c;
+    let i = 1;
+    while (existing.has(`col_${i}`)) i++;
+    return `col_${i}`;
   }
 
   function escapeHtml(s) {
@@ -489,6 +674,214 @@
       svg.appendChild(g);
     });
   }
+
+  /* ---------- Motor de sugerencias de relaciones ----------
+     Reglas deterministas:
+      R1. Atributo "X_id" sin ref, y existe entidad "X" (o plural)
+          → sugerir FK X.id (1:N).
+      R2. Atributo con nombre exacto de otra entidad (ej. "cliente"
+          en tabla "factura") → sugerir renombrar a X_id + FK.
+      R3. Entidad con ≥2 FKs y total de columnas ≤ 4 (proxy de
+          tabla puente N:M) → sugerir índice compuesto único.
+      R4. Entidad nueva sin FKs, y existen otras entidades del
+          dominio financiero/base con convención conocida →
+          sugerir FK a la más plausible (muy conservadora).
+  ---------------------------------------------------------- */
+  function inferSuggestions() {
+    const sugs = [];
+    if (state.length < 2) return sugs;
+
+    // Lookup de nombres de entidad (singular y plural simple)
+    const entities = state.map((e, i) => ({
+      idx: i,
+      name: e.name.toLowerCase(),
+      singular: singularize(e.name.toLowerCase())
+    }));
+    const findEntityByName = (raw) => {
+      if (!raw) return null;
+      const s = raw.toLowerCase();
+      const sg = singularize(s);
+      return entities.find(x => x.name === s || x.name === sg || x.singular === s || x.singular === sg) || null;
+    };
+
+    // R1 + R2
+    state.forEach((e, i) => {
+      (e.fields || []).forEach((f, fi) => {
+        if (f.pk) return;           // no sugerir sobre la PK
+        if (f.ref) return;           // ya tiene FK
+
+        const k = (f.k || '').toLowerCase();
+
+        // R1: patrón foo_id
+        const m = k.match(/^(.+)_id$/);
+        if (m) {
+          const target = findEntityByName(m[1]);
+          if (target && target.idx !== i) {
+            const id = `r1:${i}:${fi}:${target.name}`;
+            if (!dismissedSugs.has(id)) {
+              sugs.push({
+                id,
+                kind: 'fk',
+                title: `<span class="mono">${escapeHtml(e.name)}.${escapeHtml(f.k)}</span> → <span class="mono">${escapeHtml(target.name)}.id</span>`,
+                reason: `La columna <b>${escapeHtml(f.k)}</b> sigue la convención <span class="mono">&lt;entidad&gt;_id</span> y existe la entidad <b>${escapeHtml(target.name)}</b>. Sugiero declarar la clave foránea (1:N).`,
+                apply: () => {
+                  state[i].fields[fi].ref = `${target.name}.id`;
+                  if (!state[i].fields[fi].t || /^varchar/.test(state[i].fields[fi].t)) {
+                    state[i].fields[fi].t = 'integer';
+                  }
+                }
+              });
+            }
+            return;
+          }
+        }
+
+        // R2: nombre coincide con otra entidad (ej. atributo "cliente"
+        // en tabla "factura") — sugerir renombrar a X_id + FK
+        if (!/_id$/.test(k) && !/^id$/.test(k)) {
+          const target = findEntityByName(k);
+          if (target && target.idx !== i) {
+            const newK = target.name + '_id';
+            const id = `r2:${i}:${fi}:${target.name}`;
+            if (!dismissedSugs.has(id)) {
+              sugs.push({
+                id,
+                kind: 'rename',
+                title: `Renombrar <span class="mono">${escapeHtml(e.name)}.${escapeHtml(f.k)}</span> → <span class="mono">${escapeHtml(newK)}</span> + FK`,
+                reason: `El atributo se llama igual que otra entidad (<b>${escapeHtml(target.name)}</b>). Por convención debería ser una FK llamada <span class="mono">${escapeHtml(newK)}</span>.`,
+                apply: () => {
+                  state[i].fields[fi].k = newK;
+                  state[i].fields[fi].t = 'integer';
+                  state[i].fields[fi].ref = `${target.name}.id`;
+                }
+              });
+            }
+          }
+        }
+      });
+    });
+
+    // R3: tabla puente detectada — sugerir índice compuesto único
+    state.forEach((e, i) => {
+      const fields = e.fields || [];
+      const fks = fields.filter(f => f.ref);
+      if (fks.length < 2) return;
+      if (fields.length > 4) return;  // muy ancha para ser puente
+      const hasIdx = (e.indexes || []).some(ix =>
+        ix.cols && ix.cols.length >= 2 && (ix.unique || ix.pk)
+      );
+      if (hasIdx) return;
+      const cols = fks.map(f => f.k);
+      const id = `r3:${i}`;
+      if (dismissedSugs.has(id)) return;
+
+      // Identificar los dos extremos por nombre de entidad referida
+      const refs = fks.map(f => f.ref.split('.')[0]);
+      sugs.push({
+        id,
+        kind: 'bridge',
+        title: `<span class="mono">${escapeHtml(e.name)}</span> parece tabla puente N:M entre <span class="mono">${escapeHtml(refs[0])}</span> y <span class="mono">${escapeHtml(refs[1] || '?')}</span>`,
+        reason: `Tiene ${fks.length} FKs y solo ${fields.length} columnas. Sugiero añadir índice único compuesto sobre (<span class="mono">${cols.join(', ')}</span>) para evitar duplicados.`,
+        apply: () => {
+          state[i].indexes = state[i].indexes || [];
+          state[i].indexes.push({ cols: [...cols], unique: true });
+        }
+      });
+    });
+
+    // R4: entidades nuevas sin FKs — sugerir una FK plausible
+    //     buscando candidatos por convención de dominio común.
+    const COMMON_PARENTS = ['cliente','usuario','producto','categoria','pedido',
+                            'factura','cuenta','proyecto','evento','curso'];
+    state.forEach((e, i) => {
+      const fields = e.fields || [];
+      const hasFK = fields.some(f => f.ref);
+      if (hasFK) return;
+      // Solo si es una entidad "nueva" (empieza con nueva_entidad_) o no tiene FK
+      // y hay un candidato padre plausible entre las entidades existentes.
+      if (!/^nueva_entidad_/.test(e.name)) return;
+      const candidate = state.find((other, j) =>
+        j !== i && COMMON_PARENTS.includes(singularize(other.name.toLowerCase()))
+      );
+      if (!candidate) return;
+      const id = `r4:${i}:${candidate.name}`;
+      if (dismissedSugs.has(id)) return;
+      const newCol = singularize(candidate.name.toLowerCase()) + '_id';
+      // No sugerir si ya existe la columna
+      if (fields.some(f => f.k === newCol)) return;
+
+      sugs.push({
+        id,
+        kind: 'fk',
+        title: `Añadir <span class="mono">${escapeHtml(newCol)}</span> a <span class="mono">${escapeHtml(e.name)}</span> → <span class="mono">${escapeHtml(candidate.name)}.id</span>`,
+        reason: `<b>${escapeHtml(e.name)}</b> aún no tiene relaciones. Si pertenece a un <b>${escapeHtml(candidate.name)}</b>, conviene añadir esa FK (1:N).`,
+        apply: () => {
+          state[i].fields = state[i].fields || [];
+          state[i].fields.push({
+            k: newCol, t: 'integer',
+            ref: `${candidate.name}.id`, nn: true
+          });
+        }
+      });
+    });
+
+    return sugs;
+  }
+
+  // Singularizador ingenuo (suficiente para nombres españoles comunes)
+  function singularize(s) {
+    if (!s) return s;
+    if (/ciones$/.test(s))   return s.replace(/ciones$/, 'cion');
+    if (/ses$/.test(s))      return s.replace(/ses$/, 's');
+    if (/[aeiou]s$/.test(s)) return s.slice(0, -1);
+    if (/es$/.test(s))       return s.slice(0, -2);
+    return s;
+  }
+
+  function renderSuggestions() {
+    const sugs = inferSuggestions();
+    if (sugs.length === 0) {
+      sugCard.style.display = 'none';
+      return;
+    }
+    sugCard.style.display = 'block';
+    sugCount.textContent = `(${sugs.length})`;
+    sugList.innerHTML = '';
+
+    sugs.forEach(s => {
+      const el = document.createElement('div');
+      el.className = `rel-sug ${s.kind}`;
+      const ico = s.kind === 'bridge' ? 'N:M' : (s.kind === 'rename' ? '↻' : 'FK');
+      el.innerHTML = `
+        <div class="icon">${ico}</div>
+        <div class="body">
+          <div class="title">${s.title}</div>
+          <div class="reason">${s.reason}</div>
+        </div>
+        <div class="actions">
+          <button class="apply" type="button">Aplicar</button>
+          <button class="dismiss" type="button" title="Descartar">✕</button>
+        </div>
+      `;
+      el.querySelector('.apply').addEventListener('click', () => {
+        s.apply();
+        renderAll();
+      });
+      el.querySelector('.dismiss').addEventListener('click', () => {
+        dismissedSugs.add(s.id);
+        renderSuggestions();
+      });
+      sugList.appendChild(el);
+    });
+  }
+
+  // Aplicar todas las sugerencias a la vez
+  sugApplyAll.addEventListener('click', () => {
+    const sugs = inferSuggestions();
+    if (sugs.length === 0) return;
+    sugs.forEach(s => s.apply());
+    renderAll();
+  });
 })();
 
 

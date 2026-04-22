@@ -416,6 +416,18 @@ main{
         </div>
       </div>
 
+      <!-- ========== PANEL SUGERENCIAS DE RELACIONES ========== -->
+      <div id="rel-suggestions-card" class="card" style="margin-top:20px; padding:0; overflow:hidden; display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border); background:var(--surface-2); flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:600; font-size:14px;">Sugerencias de relaciones <span id="rel-sug-count" class="mono" style="color:var(--text-3); font-weight:400; font-size:12px;"></span></div>
+            <div style="font-size:12px; color:var(--text-2); margin-top:2px;">Revisamos tu modelo y detectamos relaciones probables que aún no están conectadas. Pulsa <b>Aplicar</b> para insertarlas.</div>
+          </div>
+          <button class="btn sm ghost" id="rel-sug-apply-all">Aplicar todo</button>
+        </div>
+        <div id="rel-suggestions-list" style="padding:8px;"></div>
+      </div>
+
       <!-- ========== PANEL DBML ========== -->
       <div class="card" style="margin-top:24px; padding:0; overflow:hidden;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border); background:var(--surface-2); flex-wrap:wrap;">
@@ -903,6 +915,129 @@ main{
 
 /* Banner de template sugerido */
 #template-banner .mono{ line-height: 1.4; }
+
+/* -------- Editor de atributos expandible -------- */
+.ent-row .top .expand{
+  background: transparent; border:0; color: var(--text-3); cursor:pointer;
+  font-size: 11px; font-family: var(--mono);
+  padding: 2px 6px; border-radius: 4px; letter-spacing:.04em;
+}
+.ent-row .top .expand:hover{ background: var(--surface-2); color: var(--text); }
+.ent-row .top .expand .arrow{ display:inline-block; transition: transform var(--t); }
+.ent-row.expanded .top .expand .arrow{ transform: rotate(90deg); }
+
+.ent-row .editor{
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  display: none;
+}
+.ent-row.expanded .editor{ display: block; }
+
+.ent-row .editor .fld-row{
+  display:grid;
+  grid-template-columns: 1.2fr 1fr minmax(120px, 1.3fr) auto;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 0;
+}
+.ent-row .editor .fld-row input[type="text"],
+.ent-row .editor .fld-row select{
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 5px 7px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  width: 100%;
+  min-width: 0;
+}
+.ent-row .editor .fld-row input[type="text"]:focus,
+.ent-row .editor .fld-row select:focus{
+  border-color: var(--navy); outline: none;
+}
+.ent-row .editor .fld-flags{
+  display:flex; gap:6px; flex-wrap:wrap; align-items:center;
+  font-family: var(--mono); font-size: 10px; letter-spacing:.04em; color: var(--text-3);
+}
+.ent-row .editor .fld-flags label{
+  display:flex; align-items:center; gap:3px; cursor:pointer;
+  padding: 2px 5px; border-radius: 3px;
+  border: 1px solid transparent;
+}
+.ent-row .editor .fld-flags label:hover{ background: var(--surface-2); }
+.ent-row .editor .fld-flags input[type="checkbox"]{ margin:0; cursor:pointer; }
+.ent-row .editor .fld-flags label.on{
+  background: var(--navy-soft); color: var(--navy);
+  border-color: color-mix(in srgb, var(--navy) 25%, transparent);
+}
+.ent-row .editor .del-fld{
+  background:transparent; border:0; color:var(--text-3); cursor:pointer;
+  font-size:14px; padding:2px 6px; border-radius:4px;
+}
+.ent-row .editor .del-fld:hover{ background: var(--red-soft); color: var(--red); }
+.ent-row .editor .add-fld{
+  margin-top: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .04em;
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-2);
+  padding: 6px 10px; border-radius: 4px; cursor: pointer;
+  width: 100%;
+}
+.ent-row .editor .add-fld:hover{ border-color: var(--navy); color: var(--navy); }
+.ent-row .editor .editor-head{
+  font-family: var(--mono); font-size: 10px; letter-spacing:.1em;
+  text-transform: uppercase; color: var(--text-3);
+  margin-bottom: 4px;
+}
+
+/* -------- Panel de sugerencias de relaciones -------- */
+.rel-sug{
+  display:flex; align-items:flex-start; gap:10px;
+  padding: 10px 12px; border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  margin: 6px;
+  transition: border-color var(--t);
+}
+.rel-sug:hover{ border-color: var(--border-strong); }
+.rel-sug .icon{
+  flex-shrink:0; width:26px; height:26px;
+  border-radius: 4px;
+  display:flex; align-items:center; justify-content:center;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+}
+.rel-sug.fk .icon{ background: var(--orange-soft); color: var(--orange); }
+.rel-sug.bridge .icon{ background: var(--green-soft); color: var(--green); }
+.rel-sug.rename .icon{ background: var(--navy-soft); color: var(--navy); }
+.rel-sug .body{ flex:1; min-width: 0; }
+.rel-sug .body .title{
+  font-size: 13px; font-weight: 600; color: var(--text);
+}
+.rel-sug .body .title .mono{ font-family: var(--mono); font-size: 12px; color: var(--text-2); }
+.rel-sug .body .reason{
+  font-size: 11px; color: var(--text-2); margin-top: 2px; line-height: 1.4;
+}
+.rel-sug .actions{
+  display:flex; gap:6px; flex-shrink:0;
+}
+.rel-sug .apply{
+  font-family: var(--mono); font-size: 11px; letter-spacing: .04em;
+  background: var(--text); color: var(--bg);
+  border: 0; padding: 5px 10px; border-radius: 4px; cursor: pointer;
+}
+.rel-sug .apply:hover{ background: var(--navy); }
+.rel-sug .dismiss{
+  background: transparent; border: 0; color: var(--text-3); cursor: pointer;
+  font-size: 14px; padding: 2px 6px; border-radius: 4px;
+}
+.rel-sug .dismiss:hover{ background: var(--surface-2); color: var(--text); }
+.rel-sug-empty{
+  padding: 14px 18px; font-size: 12px; color: var(--text-3);
+  font-family: var(--mono); text-align: center;
+}
 
 @media (prefers-color-scheme: dark){
   .ent-row .attrs span.pk{ color: #7aa7e0; }
